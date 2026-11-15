@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 import type { Announcement } from "@/lib/db/schema";
 import AnnouncementCard from "./AnnouncementCard";
 import AnnouncementComments from "./AnnouncementComments";
@@ -10,6 +11,8 @@ type Props = {
   currentUserId: string;
   isAdmin: boolean;
 };
+
+const STEP = "inline-flex min-h-11 items-center px-2 text-[0.8rem] font-medium text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40 disabled:hover:text-muted-foreground";
 
 export default function AnnouncementBanner({ announcements, currentUserId, isAdmin }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -33,50 +36,51 @@ export default function AnnouncementBanner({ announcements, currentUserId, isAdm
       announcement={active}
       counter={
         hasMultiple ? (
-          <span className="text-[0.7rem] text-muted-foreground/50 tabular-nums">
+          <span className="text-[0.75rem] tabular-nums text-muted-foreground">
             {activeIndex + 1} of {announcements.length}
           </span>
         ) : undefined
       }
       footer={
         <>
-          <div className="pt-1 border-t border-border/20">
+          <div className="border-t border-border pt-1">
             <AnnouncementComments announcementId={active.id} currentUserId={currentUserId} isAdmin={isAdmin} />
           </div>
 
           {hasMultiple && (
-            <div className="flex items-center gap-4 pt-1 border-t border-border/20">
-              <button
-                onClick={prev}
-                disabled={activeIndex === 0}
-                className="text-[0.75rem] font-medium text-muted-foreground/50 hover:text-foreground disabled:opacity-20 transition-colors"
-                aria-label="Previous announcement"
-              >
+            <nav aria-label="Announcements" className="flex items-center gap-2 border-t border-border pt-1">
+              <button onClick={prev} disabled={activeIndex === 0} className={STEP} aria-label="Previous announcement">
                 ← Prev
               </button>
 
-              <div className="flex gap-1.5 flex-1 justify-center">
+              <div className="flex flex-1 justify-center">
                 {announcements.map((_, i) => (
                   <button
                     key={i}
                     onClick={() => setActiveIndex(i)}
                     aria-label={`Announcement ${i + 1}`}
-                    className={`h-1 rounded-full transition-all duration-300 ${
-                      i === activeIndex ? "w-5 bg-accent/70" : "w-1 bg-foreground/10 hover:bg-foreground/20"
-                    }`}
-                  />
+                    aria-current={i === activeIndex ? "true" : undefined}
+                    className="group inline-flex size-8 items-center justify-center rounded-full"
+                  >
+                    <span
+                      className={cn(
+                        "h-1.5 rounded-full transition-all duration-300",
+                        i === activeIndex ? "w-5 bg-primary" : "w-1.5 bg-foreground/25 group-hover:bg-foreground/40",
+                      )}
+                    />
+                  </button>
                 ))}
               </div>
 
               <button
                 onClick={next}
                 disabled={activeIndex === announcements.length - 1}
-                className="text-[0.75rem] font-medium text-muted-foreground/50 hover:text-foreground disabled:opacity-20 transition-colors"
+                className={STEP}
                 aria-label="Next announcement"
               >
                 Next →
               </button>
-            </div>
+            </nav>
           )}
         </>
       }

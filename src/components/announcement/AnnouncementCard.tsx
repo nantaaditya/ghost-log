@@ -34,11 +34,12 @@ export default function AnnouncementCard({ announcement, counter, footer }: Prop
   const { title, body, imageData, imageAlt, imageDisplayMode, publishedAt } = announcement;
 
   return (
-    <div className="relative rounded-2xl overflow-hidden ring-1 ring-primary/15 bg-primary/[0.03] backdrop-blur-xl">
+    <div className="relative rounded-2xl overflow-hidden ring-1 ring-primary/15 bg-primary/[0.03]">
       <div className="h-0.5 bg-gradient-to-r from-primary/60 via-primary/30 to-transparent" />
 
       {imageData && (
         <div className={`overflow-hidden ${imageDisplayMode === "cover" ? "max-h-48" : "max-h-96 bg-muted/40"}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a data: URI produced by the editor's crop, not an optimizable remote asset */}
           <img
             src={imageData}
             alt={imageAlt ?? title}
@@ -59,7 +60,7 @@ export default function AnnouncementCard({ announcement, counter, footer }: Prop
           {publishedAt && (
             <time
               dateTime={new Date(publishedAt).toISOString()}
-              className="text-[0.7rem] text-muted-foreground/50 shrink-0"
+              className="text-[0.75rem] text-muted-foreground shrink-0"
             >
               {new Date(publishedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
             </time>
@@ -67,7 +68,7 @@ export default function AnnouncementCard({ announcement, counter, footer }: Prop
         </div>
 
         <h2 className="text-lg font-semibold tracking-tight leading-snug">
-          {title || <span className="text-muted-foreground/40">Untitled announcement</span>}
+          {title || <span className="text-muted-foreground">Untitled announcement</span>}
         </h2>
 
         <div className="prose prose-sm dark:prose-invert max-w-none text-foreground/70 text-[0.85rem] leading-relaxed">

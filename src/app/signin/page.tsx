@@ -53,12 +53,12 @@ function SignInContent() {
 
         {/* Status messages */}
         {justInvited && (
-          <div className="rounded-2xl bg-accent/10 border border-accent/20 px-4 py-3 text-[0.8rem] text-accent text-center">
+          <div className="rounded-2xl bg-accent/10 border border-accent/20 px-4 py-3 text-[0.8rem] text-accent-ink text-center">
             Account activated — sign in below.
           </div>
         )}
         {justReset && (
-          <div className="rounded-2xl bg-accent/10 border border-accent/20 px-4 py-3 text-[0.8rem] text-accent text-center">
+          <div className="rounded-2xl bg-accent/10 border border-accent/20 px-4 py-3 text-[0.8rem] text-accent-ink text-center">
             Password reset — sign in below.
           </div>
         )}

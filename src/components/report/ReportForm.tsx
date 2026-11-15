@@ -1,34 +1,41 @@
 "use client";
 
-import { useForm, useFieldArray, Controller } from "react-hook-form";
-import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { LinkButton } from "@/components/ui/link-button";
-import { PageShell } from "@/components/layout/PageShell";
-import { PageHeader } from "@/components/layout/PageHeader";
-import { SECTION_META } from "@/lib/report/section-meta";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
+import { useId, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { HealthPill } from "@/components/ui/health-pill";
+import { Label } from "@/components/ui/label";
+import { LinkButton } from "@/components/ui/link-button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { PageShell } from "@/components/layout/PageShell";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { HEALTH_PILL_LABELS } from "@/lib/report/health-meta";
+import { LIST_SECTIONS, LIST_SECTION_KEYS } from "@/lib/report/section-config";
+import { SECTION_META } from "@/lib/report/section-meta";
 import { serializeReport } from "@/lib/markdown/serialize";
 import { getCurrentWeekId } from "@/lib/week/iso-week";
-import type { ReportData, HealthIndicator, SprintGoalStatus } from "@/types/report";
+import type { HealthIndicator, ReportData } from "@/types/report";
+import ReportSection from "./ReportSection";
+import SectionHeader from "./SectionHeader";
+import SectionNav, { type SectionNavItem } from "./SectionNav";
+import SegmentedRadio from "./SegmentedRadio";
+import SubmitBar from "./SubmitBar";
+import { useReportDraft } from "./use-report-draft";
 
-const HEALTH_OPTIONS: { value: HealthIndicator; label: string }[] = [
-  { value: "on-track", label: "🟢 On Track" },
-  { value: "at-risk", label: "🟡 At Risk" },
-  { value: "off-track", label: "🔴 Off Track" },
-];
+const HEALTH_STATES: readonly HealthIndicator[] = ["on-track", "at-risk", "off-track"];
+const HEALTH_OPTIONS = HEALTH_STATES.map((state) => ({
+  value: state,
+  label: HEALTH_PILL_LABELS[state],
+  content: <HealthPill value={state} />,
+}));
 
-const SPRINT_STATUSES: SprintGoalStatus[] = ["Achieved", "Ongoing", "Missed"];
-const DRAFT_KEY = "report-draft";
+// Inputs are 16px on a phone so iOS does not zoom the page when one is focused.
+const CONTROL_SIZE = "text-base sm:text-sm";
 
 type Props = {
   reporterName: string;
@@ -38,57 +45,13 @@ type Props = {
   onSubmit: (data: ReportData) => Promise<void>;
 };
 
-function JiraLinksInput({
-  value,
-  onChange,
-}: {
-  value: string[];
-  onChange: (v: string[]) => void;
-}) {
-  return (
-    <div className="space-y-1.5">
-      {value.map((link, i) => (
-        <div key={i} className="flex gap-2">
-          <Input
-            type="url"
-            value={link}
-            onChange={(e) => {
-              const next = [...value];
-              next[i] = e.target.value;
-              onChange(next);
-            }}
-            placeholder="https://jira.example.com/browse/PROJ-123"
-            className="flex-1 text-sm"
-          />
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            className="shrink-0"
-            onClick={() => onChange(value.filter((_, j) => j !== i))}
-          >
-            ✕
-          </Button>
-        </div>
-      ))}
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        onClick={() => onChange([...value, ""])}
-      >
-        + Add Jira link
-      </Button>
-    </div>
-  );
-}
-
 export default function ReportForm({ reporterName, weekId, initial, backHref, onSubmit }: Props) {
   const currentWeekId = weekId ?? getCurrentWeekId();
   const [submitting, setSubmitting] = useState(false);
-  const [draftRestored, setDraftRestored] = useState(false);
-  const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [submitError, setSubmitError] = useState("");
+  const healthHeadingId = useId();
+  const lookAheadHeadingId = useId();
+  const ghibahHeadingId = useId();
 
   const defaultValues: ReportData = {
     reporterName,
@@ -104,39 +67,23 @@ export default function ReportForm({ reporterName, weekId, initial, backHref, on
   };
 
   const form = useForm<ReportData>({ defaultValues });
-  const { control, register, handleSubmit, watch, setValue, reset } = form;
+  const { control, register, handleSubmit, reset } = form;
+  // defaultValues above fills every key, so the watched values are a whole ReportData.
+  const values = useWatch({ control }) as ReportData;
 
-  const escalations = useFieldArray({ control, name: "escalations" });
-  const productionHealth = useFieldArray({ control, name: "productionHealth" });
-  const techDebt = useFieldArray({ control, name: "techDebt" });
-  const delivery = useFieldArray({ control, name: "delivery" });
-
-  const formData = watch();
-
-  useEffect(() => {
-    if (initial) return;
-    const saved = localStorage.getItem(`${DRAFT_KEY}-${currentWeekId}`);
-    if (saved) {
-      reset(JSON.parse(saved));
-      setDraftRestored(true);
-    }
-  }, [currentWeekId, initial, reset]);
-
-  useEffect(() => {
-    if (initial) return;
-    const timer = setTimeout(() => {
-      localStorage.setItem(`${DRAFT_KEY}-${currentWeekId}`, JSON.stringify(formData));
-      setLastSaved(new Date());
-    }, 2000);
-    return () => clearTimeout(timer);
-  }, [formData, currentWeekId, initial]);
+  const { draftRestored, lastSaved, clearDraft } = useReportDraft({
+    weekId: currentWeekId,
+    hasInitial: Boolean(initial),
+    values,
+    reset,
+  });
 
   async function submit(data: ReportData) {
     setSubmitting(true);
     setSubmitError("");
     try {
       await onSubmit(data);
-      localStorage.removeItem(`${DRAFT_KEY}-${currentWeekId}`);
+      clearDraft();
       toast.success("Report submitted");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to submit report — please try again";
@@ -146,7 +93,18 @@ export default function ReportForm({ reporterName, weekId, initial, backHref, on
     }
   }
 
-  const preview = serializeReport({ ...formData, reporterName });
+  const preview = serializeReport({ ...values, reporterName });
+
+  const navItems: SectionNavItem[] = [
+    { id: "health", label: "Health", count: null },
+    ...LIST_SECTION_KEYS.map((key) => ({
+      id: key,
+      label: LIST_SECTIONS[key].shortTitle,
+      count: values[key]?.length ?? 0,
+    })),
+    { id: "lookAhead", label: "Look ahead", count: null },
+    { id: "ghibah", label: "Ghibah", count: null },
+  ];
 
   return (
     <PageShell maxWidth="4xl" className="space-y-4">
@@ -158,16 +116,7 @@ export default function ReportForm({ reporterName, weekId, initial, backHref, on
             <LinkButton href={backHref} variant="ghost" size="sm">← Back</LinkButton>
           ) : undefined
         }
-        actions={
-          <div className="flex items-center gap-2">
-            {draftRestored && <Badge variant="outline">Draft restored</Badge>}
-            {lastSaved && (
-              <span className="text-xs text-muted-foreground">
-                Auto-saved {lastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-              </span>
-            )}
-          </div>
-        }
+        actions={draftRestored ? <Badge variant="outline">Draft restored</Badge> : undefined}
       />
 
       <Tabs defaultValue="edit">
@@ -177,230 +126,93 @@ export default function ReportForm({ reporterName, weekId, initial, backHref, on
         </TabsList>
 
         <TabsContent value="edit">
-          <form onSubmit={handleSubmit(submit)} className="space-y-6">
+          <FormProvider {...form}>
+            <form onSubmit={handleSubmit(submit)}>
+              <div className="lg:grid lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-10">
+                <SectionNav items={navItems} />
 
-            {/* Overall Health */}
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base">📊 Overall Health</CardTitle>
-                <CardDescription>Your team's status at a glance — the first signal your manager reads.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Controller
-                  control={control}
-                  name="healthIndicator"
-                  render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger className="w-full sm:w-48">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {HEALTH_OPTIONS.map((o) => (
-                          <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-              </CardContent>
-            </Card>
-
-            {/* Section 1: Escalations */}
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base">🚨 1. Escalations & Blockers</CardTitle>
-                <CardDescription>{SECTION_META.escalations.helper}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {escalations.fields.map((field, i) => (
-                  <div key={field.id} className="border rounded-lg p-3 space-y-2">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                      <Input className="sm:flex-1" placeholder="Product · Client" {...register(`escalations.${i}.project`)} />
-                      <Input className="sm:flex-1" placeholder="Topic" {...register(`escalations.${i}.topic`)} />
-                      <Button type="button" variant="destructive" size="sm"
-                        className="self-end sm:self-auto min-h-9"
-                        onClick={() => escalations.remove(i)}>✕</Button>
-                    </div>
-                    <Textarea placeholder="Problem (BLUF)" rows={2} {...register(`escalations.${i}.problem`)} />
-                    <Textarea placeholder="Impact" rows={2} {...register(`escalations.${i}.impact`)} />
-                    <Textarea placeholder="Actions taken" rows={2} {...register(`escalations.${i}.actionsTaken`)} />
-                    <Input placeholder="Ask (what do you need?)" {...register(`escalations.${i}.ask`)} />
+                <div className="min-w-0 space-y-12 py-6">
+                  <section id="section-health" aria-labelledby={healthHeadingId} className="scroll-mt-24 space-y-3">
+                    <SectionHeader
+                      id={healthHeadingId}
+                      title="Overall health"
+                      helper="Your team's status at a glance — the first signal your manager reads."
+                    />
                     <Controller
                       control={control}
-                      name={`escalations.${i}.jiraLinks`}
+                      name="healthIndicator"
                       render={({ field }) => (
-                        <JiraLinksInput value={field.value ?? []} onChange={field.onChange} />
+                        <SegmentedRadio
+                          legend="Overall health"
+                          value={field.value}
+                          onChange={field.onChange}
+                          options={HEALTH_OPTIONS}
+                        />
                       )}
                     />
-                  </div>
-                ))}
-                <Button type="button" variant="default" size="sm"
-                  onClick={() => escalations.append({ project: "", topic: "", problem: "", impact: "", actionsTaken: "", ask: "", jiraLinks: [] })}>
-                  + Add escalation
-                </Button>
-              </CardContent>
-            </Card>
+                  </section>
 
-            {/* Section 2: Production Health */}
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base">📉 2. Production Health & Incidents</CardTitle>
-                <CardDescription>{SECTION_META.productionHealth.helper}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {productionHealth.fields.map((field, i) => (
-                  <div key={field.id} className="border rounded-lg p-3 space-y-2">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                      <Input className="sm:flex-1" placeholder="Product · Client" {...register(`productionHealth.${i}.project`)} />
-                      <Input className="sm:flex-1" placeholder="Topic" {...register(`productionHealth.${i}.topic`)} />
-                      <Button type="button" variant="destructive" size="sm"
-                        className="self-end sm:self-auto min-h-9"
-                        onClick={() => productionHealth.remove(i)}>✕</Button>
-                    </div>
-                    <Textarea placeholder="Problem (BLUF)" rows={2} {...register(`productionHealth.${i}.problem`)} />
-                    <Textarea placeholder="Impact" rows={2} {...register(`productionHealth.${i}.impact`)} />
-                    <Textarea placeholder="Root cause" rows={2} {...register(`productionHealth.${i}.rootCause`)} />
-                    <Input placeholder="Next action" {...register(`productionHealth.${i}.nextAction`)} />
-                    <Controller
-                      control={control}
-                      name={`productionHealth.${i}.jiraLinks`}
-                      render={({ field }) => (
-                        <JiraLinksInput value={field.value ?? []} onChange={field.onChange} />
-                      )}
+                  {LIST_SECTION_KEYS.map((key) => (
+                    <ReportSection key={key} sectionKey={key} />
+                  ))}
+
+                  <section id="section-lookAhead" aria-labelledby={lookAheadHeadingId} className="scroll-mt-24 space-y-4">
+                    <SectionHeader
+                      id={lookAheadHeadingId}
+                      number={SECTION_META.lookAhead.number}
+                      title={SECTION_META.lookAhead.title}
+                      helper={SECTION_META.lookAhead.helper}
                     />
-                  </div>
-                ))}
-                <Button type="button" variant="default" size="sm"
-                  onClick={() => productionHealth.append({ project: "", topic: "", problem: "", impact: "", rootCause: "", nextAction: "", jiraLinks: [] })}>
-                  + Add incident
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Section 3: Tech Debt */}
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base">🛠 3. Technical Debt & Architecture</CardTitle>
-                <CardDescription>{SECTION_META.techDebt.helper}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {techDebt.fields.map((field, i) => (
-                  <div key={field.id} className="border rounded-lg p-3 space-y-2">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                      <Input className="sm:flex-1" placeholder="Product · Client" {...register(`techDebt.${i}.project`)} />
-                      <Input className="sm:flex-1" placeholder="Type (e.g. Debt Incurred)" {...register(`techDebt.${i}.debtType`)} />
-                      <Button type="button" variant="destructive" size="sm"
-                        className="self-end sm:self-auto min-h-9"
-                        onClick={() => techDebt.remove(i)}>✕</Button>
-                    </div>
-                    <Textarea placeholder="Description" rows={2} {...register(`techDebt.${i}.description`)} />
-                    <Input placeholder="Proposed mitigation" {...register(`techDebt.${i}.mitigation`)} />
-                    <Controller
-                      control={control}
-                      name={`techDebt.${i}.jiraLinks`}
-                      render={({ field }) => (
-                        <JiraLinksInput value={field.value ?? []} onChange={field.onChange} />
-                      )}
-                    />
-                  </div>
-                ))}
-                <Button type="button" variant="default" size="sm"
-                  onClick={() => techDebt.append({ project: "", debtType: "", description: "", mitigation: "", jiraLinks: [] })}>
-                  + Add tech debt
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Section 4: Delivery */}
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base">🚀 4. Delivery & Execution</CardTitle>
-                <CardDescription>{SECTION_META.delivery.helper}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {delivery.fields.map((field, i) => (
-                  <div key={field.id} className="border rounded-lg p-3 space-y-2">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                      <Input className="sm:flex-1" placeholder="Product · Client" {...register(`delivery.${i}.project`)} />
-                      <Controller
-                        control={control}
-                        name={`delivery.${i}.sprintGoalStatus`}
-                        render={({ field: f }) => (
-                          <Select value={f.value} onValueChange={f.onChange}>
-                            <SelectTrigger className="w-full sm:w-36">
-                              <SelectValue placeholder="Status" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {SPRINT_STATUSES.map((s) => (
-                                <SelectItem key={s} value={s}>{s}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        )}
+                    <div className="space-y-1.5">
+                      <Label htmlFor="look-ahead-1">
+                        Priority 1 <span className="font-normal text-muted-foreground">(optional)</span>
+                      </Label>
+                      <Textarea
+                        id="look-ahead-1"
+                        rows={2}
+                        placeholder="What is the top priority next week?"
+                        className={`min-h-16 ${CONTROL_SIZE}`}
+                        {...register("lookAhead.priority1")}
                       />
-                      <Button type="button" variant="destructive" size="sm"
-                        className="self-end sm:self-auto min-h-9"
-                        onClick={() => delivery.remove(i)}>✕</Button>
                     </div>
-                    <Textarea placeholder="Progress" rows={2} {...register(`delivery.${i}.progress`)} />
-                    <Textarea placeholder="Next steps" rows={2} {...register(`delivery.${i}.nextSteps`)} />
-                    <Input placeholder="Risks (optional)" {...register(`delivery.${i}.risks`)} />
-                    <Controller
-                      control={control}
-                      name={`delivery.${i}.jiraLinks`}
-                      render={({ field }) => (
-                        <JiraLinksInput value={field.value ?? []} onChange={field.onChange} />
-                      )}
+                    <div className="space-y-1.5">
+                      <Label htmlFor="look-ahead-2">
+                        Priority 2 <span className="font-normal text-muted-foreground">(optional)</span>
+                      </Label>
+                      <Textarea
+                        id="look-ahead-2"
+                        rows={2}
+                        placeholder="What is the second priority next week?"
+                        className={`min-h-16 ${CONTROL_SIZE}`}
+                        {...register("lookAhead.priority2")}
+                      />
+                    </div>
+                  </section>
+
+                  <section id="section-ghibah" aria-labelledby={ghibahHeadingId} className="scroll-mt-24 space-y-4">
+                    <SectionHeader
+                      id={ghibahHeadingId}
+                      number={SECTION_META.ghibah.number}
+                      title={SECTION_META.ghibah.title}
+                      helper={SECTION_META.ghibah.helper}
                     />
-                  </div>
-                ))}
-                <Button type="button" variant="default" size="sm"
-                  onClick={() => delivery.append({ project: "", sprintGoalStatus: "Ongoing", progress: "", nextSteps: "", risks: "", jiraLinks: [] })}>
-                  + Add delivery item
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Section 5: Look Ahead */}
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base">🔮 5. Look Ahead</CardTitle>
-                <CardDescription>{SECTION_META.lookAhead.helper}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <div className="space-y-1">
-                  <Label>Priority 1 <span className="text-muted-foreground font-normal">(optional)</span></Label>
-                  <Textarea rows={2} placeholder="What is the top priority next week?" {...register("lookAhead.priority1")} />
+                    <div className="space-y-1.5">
+                      <Label htmlFor="ghibah-note">Casual notes</Label>
+                      <Textarea
+                        id="ghibah-note"
+                        rows={5}
+                        placeholder="Cerita seru minggu ini…"
+                        className={`min-h-28 ${CONTROL_SIZE}`}
+                        {...register("ghibah")}
+                      />
+                    </div>
+                  </section>
                 </div>
-                <div className="space-y-1">
-                  <Label>Priority 2 <span className="text-muted-foreground font-normal">(optional)</span></Label>
-                  <Textarea rows={2} placeholder="What is the second priority next week?" {...register("lookAhead.priority2")} />
-                </div>
-              </CardContent>
-            </Card>
+              </div>
 
-            {/* Section 6: Ghibah */}
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base">💬 6. Ghibah Online</CardTitle>
-                <CardDescription>{SECTION_META.ghibah.helper}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Textarea
-                  rows={5}
-                  placeholder="Cerita seru minggu ini…"
-                  {...register("ghibah")}
-                />
-              </CardContent>
-            </Card>
-
-            {submitError && (
-              <p className="text-sm text-destructive">{submitError}</p>
-            )}
-            <Button type="submit" loading={submitting} size="lg" className="w-full sm:w-auto">
-              {submitting ? "Submitting…" : "Submit Report"}
-            </Button>
-          </form>
+              <SubmitBar submitting={submitting} error={submitError} lastSaved={lastSaved} />
+            </form>
+          </FormProvider>
         </TabsContent>
 
         <TabsContent value="preview">

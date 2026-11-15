@@ -8,19 +8,15 @@ import { readFile } from "@/lib/graph/files";
 import { buildReportPath } from "@/lib/graph/paths";
 import { parseReport } from "@/lib/markdown/parse";
 import { LinkButton } from "@/components/ui/link-button";
-import { Badge } from "@/components/ui/badge";
+import { HealthPill } from "@/components/ui/health-pill";
 import { PageShell } from "@/components/layout/PageShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { HEALTH_LABELS } from "@/types/report";
+import FlagBadges from "@/components/admin/FlagBadges";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 type Props = { params: Promise<{ userId: string; weekId: string }> };
-
-const HEALTH_BADGE: Record<string, "default" | "accent" | "destructive"> = {
-  "on-track": "default", "at-risk": "accent", "off-track": "destructive",
-};
 
 export default async function AdminViewReportPage({ params }: Props) {
   const session = await auth();
@@ -47,7 +43,7 @@ export default async function AdminViewReportPage({ params }: Props) {
     <PageShell maxWidth="3xl">
       <PageHeader
         title={user.name}
-        subtitle={`${weekId} · ${user.email}`}
+        subtitle={weekId}
         actions={
           <div className="flex items-center gap-1">
             <ThemeToggle />
@@ -56,21 +52,19 @@ export default async function AdminViewReportPage({ params }: Props) {
         }
       />
 
-      {report && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={HEALTH_BADGE[report.healthIndicator]}>{HEALTH_LABELS[report.healthIndicator]}</Badge>
-          {report.escalations.length > 0 && (
-            <Badge variant="destructive" className="text-[0.65rem]">{report.escalations.length} escalation{report.escalations.length > 1 ? "s" : ""}</Badge>
-          )}
-          {report.productionHealth.length > 0 && (
-            <Badge variant="accent" className="text-[0.65rem]">{report.productionHealth.length} incident{report.productionHealth.length > 1 ? "s" : ""}</Badge>
-          )}
-        </div>
-      )}
-
-      <div className="rounded-2xl border border-border/40 bg-card p-6 sm:p-8 prose prose-sm dark:prose-invert max-w-none prose-headings:font-semibold prose-headings:tracking-tight">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{markdown}</ReactMarkdown>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="mr-1 text-sm text-muted-foreground">{user.email}</span>
+        {report && (
+          <>
+            <HealthPill value={report.healthIndicator} />
+            <FlagBadges escalationCount={report.escalations.length} incidentCount={report.productionHealth.length} />
+          </>
+        )}
       </div>
+
+      <article className="prose prose-sm max-w-none rounded-2xl border border-border bg-card p-6 sm:p-8 dark:prose-invert prose-headings:font-semibold prose-headings:tracking-tight">
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{markdown}</ReactMarkdown>
+      </article>
     </PageShell>
   );
 }

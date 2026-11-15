@@ -8,6 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MAX_IMAGE_BYTES } from "@/lib/announcement/validation";
+import SegmentedRadio from "@/components/report/SegmentedRadio";
+
+// Inputs are 16px on a phone so iOS does not zoom the page when one is focused.
+const CONTROL = "text-base sm:text-sm";
+const IMAGE_MODES = [
+  { value: "contain", label: "Show full image" },
+  { value: "cover", label: "Crop to fill" },
+] as const;
 
 const MarkdownEditor = dynamic(() => import("./MarkdownEditor"), {
   ssr: false,
@@ -183,6 +191,7 @@ export default function AnnouncementForm({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Announcement title"
+          className={CONTROL}
           maxLength={150}
           required
         />
@@ -213,6 +222,7 @@ export default function AnnouncementForm({
         ) : imageData ? (
           <div className="space-y-2">
             <div className={`w-full h-40 rounded-lg border overflow-hidden ${imageDisplayMode === "contain" ? "bg-muted/40" : ""}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- a data: URI produced by the crop step, not an optimizable remote asset */}
               <img
                 src={imageData}
                 alt="preview"
@@ -220,22 +230,12 @@ export default function AnnouncementForm({
               />
             </div>
             <div className="flex items-center gap-2">
-              <div className="inline-flex rounded-lg border p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setImageDisplayMode("contain")}
-                  className={`rounded-md px-2.5 py-1 text-xs transition-colors ${imageDisplayMode === "contain" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                >
-                  Show full image
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setImageDisplayMode("cover")}
-                  className={`rounded-md px-2.5 py-1 text-xs transition-colors ${imageDisplayMode === "cover" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                >
-                  Crop to fill
-                </button>
-              </div>
+              <SegmentedRadio
+                legend="Image display"
+                value={imageDisplayMode}
+                onChange={setImageDisplayMode}
+                options={IMAGE_MODES}
+              />
               <Button
                 type="button"
                 variant="outline"
@@ -257,7 +257,7 @@ export default function AnnouncementForm({
             accept="image/jpeg,image/png,image/webp,image/gif"
             onChange={handleFileChange}
             disabled={compressing}
-            className="cursor-pointer"
+            className={`cursor-pointer ${CONTROL}`}
           />
         )}
         {imageError && <p className="text-xs text-destructive">{imageError}</p>}
@@ -271,6 +271,7 @@ export default function AnnouncementForm({
             value={imageAlt}
             onChange={(e) => setImageAlt(e.target.value)}
             placeholder="Brief description of the image"
+            className={CONTROL}
             maxLength={150}
           />
         </div>
@@ -283,6 +284,7 @@ export default function AnnouncementForm({
           type="datetime-local"
           value={expiresAt}
           onChange={(e) => setExpiresAt(e.target.value)}
+          className={CONTROL}
         />
         <p className="text-xs text-muted-foreground">Announcement auto-hides after this date.</p>
       </div>
@@ -293,7 +295,7 @@ export default function AnnouncementForm({
           id="ann-status"
           value={status}
           onChange={(e) => setStatus(e.target.value as "draft" | "published")}
-          className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex h-11 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-9 sm:text-sm"
         >
           <option value="draft">Draft</option>
           <option value="published">Published</option>

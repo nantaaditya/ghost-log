@@ -8,7 +8,7 @@ import { readFile } from "@/lib/graph/files";
 import { buildReportPath } from "@/lib/graph/paths";
 import { parseReport } from "@/lib/markdown/parse";
 import { getHealthTrend } from "@/lib/db/reports";
-import { LinkButton } from "@/components/ui/link-button";
+import AdminNav from "@/components/admin/AdminNav";
 import { PageShell } from "@/components/layout/PageShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import RecapClient from "./RecapClient";
@@ -45,7 +45,8 @@ export default async function RecapPage({ searchParams }: Props) {
     .innerJoin(users, eq(reports.userId, users.id))
     .where(and(eq(reports.weekId, weekId), eq(reports.status, "submitted")));
 
-  const [memberRecaps, trend] = await Promise.all([
+  // Everyone the week is measured against, not only the people who submitted.
+  const [memberRecaps, trend, roster] = await Promise.all([
     Promise.all(
       submitted.map(async ({ userId, userName }) => {
         try {
@@ -57,6 +58,10 @@ export default async function RecapPage({ searchParams }: Props) {
       })
     ),
     getHealthTrend(8),
+    db
+      .select({ id: users.id, name: users.name })
+      .from(users)
+      .where(and(eq(users.role, "member"), eq(users.status, "active"))),
   ]);
 
   const recentWeeks = sortWeekIdsDesc(availableWeeks.map((r) => r.weekId)).slice(0, 20);
@@ -64,16 +69,14 @@ export default async function RecapPage({ searchParams }: Props) {
 
   return (
     <PageShell maxWidth="4xl">
-      <PageHeader
-        title="Weekly Recap"
-        subtitle={weekId}
-        actions={<LinkButton href="/admin" variant="ghost" size="sm">← Admin</LinkButton>}
-      />
+      <PageHeader title="Weekly Recap" subtitle={weekId} />
+      <AdminNav current="recap" />
 
       <RecapClient
         weekId={weekId}
         weeks={weeks}
         memberRecaps={memberRecaps}
+        roster={roster}
         trend={trend}
       />
     </PageShell>

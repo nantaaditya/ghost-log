@@ -5,7 +5,11 @@ import { users, onedriveCredentials, reports } from "@/lib/db/schema";
 import { redirect } from "next/navigation";
 import { eq, desc, gte } from "drizzle-orm";
 import AdminClient from "./AdminClient";
+import AdminNav from "@/components/admin/AdminNav";
 import TeamDashboard from "@/components/admin/TeamDashboard";
+import { PageShell } from "@/components/layout/PageShell";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export default async function AdminPage({
   searchParams,
@@ -49,23 +53,27 @@ export default async function AdminPage({
   const onedriveConnected = !!creds[0] && creds[0].expiresAt > new Date();
 
   return (
-    <>
+    <PageShell maxWidth="4xl">
+      <PageHeader title="Admin" subtitle={`${allUsers.length} team members`} actions={<ThemeToggle />} />
+      <AdminNav current="overview" />
+
       <Suspense
         fallback={
-          <div className="max-w-4xl mx-auto px-6 pt-6 space-y-4">
-            <div className="h-44 rounded-xl bg-muted animate-pulse" />
-            <div className="h-24 rounded-xl bg-muted animate-pulse" />
+          <div className="space-y-4">
+            <div className="h-44 animate-pulse rounded-2xl bg-muted" />
+            <div className="h-24 animate-pulse rounded-2xl bg-muted" />
           </div>
         }
       >
         <TeamDashboard />
       </Suspense>
+
       <AdminClient
         users={allUsers}
         recentReports={recentReports}
         onedriveConnected={onedriveConnected}
         onedriveStatus={onedrive}
       />
-    </>
+    </PageShell>
   );
 }

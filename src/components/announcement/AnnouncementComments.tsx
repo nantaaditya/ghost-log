@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { MessageSquare, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
@@ -108,9 +109,10 @@ export default function AnnouncementComments({ announcementId, currentUserId, is
     <>
       <button
         onClick={handleOpen}
-        className="text-xs font-medium text-primary hover:underline transition-opacity"
+        className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-primary hover:underline"
       >
-        {loadingComments ? "💬 …" : `💬 ${comments.length} comment${comments.length !== 1 ? "s" : ""}`}
+        <MessageSquare aria-hidden="true" className="size-3.5" />
+        {loadingComments ? "…" : `${comments.length} comment${comments.length !== 1 ? "s" : ""}`}
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -146,10 +148,10 @@ export default function AnnouncementComments({ announcementId, currentUserId, is
                       <button
                         onClick={() => handleDelete(c.id)}
                         disabled={deletingId === c.id}
-                        className="text-xs text-destructive shrink-0 disabled:opacity-50"
+                        className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
                         aria-label="Delete comment"
                       >
-                        {deletingId === c.id ? <Spinner className="h-3 w-3" /> : "✕"}
+                        {deletingId === c.id ? <Spinner className="h-3 w-3" /> : <X aria-hidden="true" className="size-4" />}
                       </button>
                     )}
                   </div>

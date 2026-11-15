@@ -13,7 +13,7 @@ export function EmptyState({ icon, title, description, action, className }: Prop
   return (
     <div className={cn("flex flex-col items-center justify-center py-16 text-center gap-5", className)}>
       {icon && (
-        <div className="h-16 w-16 rounded-2xl bg-muted/60 flex items-center justify-center text-muted-foreground/60">
+        <div className="h-16 w-16 rounded-2xl bg-muted/60 flex items-center justify-center text-muted-foreground">
           {icon}
         </div>
       )}

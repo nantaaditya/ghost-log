@@ -122,14 +122,14 @@ export default function AnnouncementEditorPage(props: Props) {
         />
 
         <div className="lg:sticky lg:top-6 space-y-2">
-          <p className="text-[0.75rem] font-medium text-muted-foreground/60 uppercase tracking-wide">Live Preview</p>
+          <p className="text-[0.75rem] font-medium text-muted-foreground uppercase tracking-wide">Live Preview</p>
           <AnnouncementCard
             announcement={{
               ...preview,
               publishedAt: props.mode === "edit" ? props.announcement.publishedAt : new Date(),
             }}
           />
-          <p className="text-[0.7rem] text-muted-foreground/50">This is how it will appear on the team home page.</p>
+          <p className="text-[0.75rem] text-muted-foreground">This is how it will appear on the team home page.</p>
         </div>
       </div>
     </PageShell>

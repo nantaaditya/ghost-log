@@ -18,7 +18,7 @@ export default function HealthTrendChart({ weeks, variant = "full" }: Props) {
   const hasData = weeks.some((w) => w.submitted > 0);
 
   if (points.length === 0 || !hasData) {
-    return <p className="text-[0.8rem] text-muted-foreground/50">Not enough history yet to show a trend.</p>;
+    return <p className="text-[0.8rem] text-muted-foreground">Not enough history yet to show a trend.</p>;
   }
 
   const first = points[0];
@@ -50,11 +50,11 @@ export default function HealthTrendChart({ weeks, variant = "full" }: Props) {
 
       {variant === "full" && (
         <>
-          <div className="flex justify-between text-[0.65rem] text-muted-foreground/50">
+          <div className="flex justify-between text-[0.65rem] text-muted-foreground">
             <span>{first.weekId}</span>
             <span>{last.weekId}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-[0.7rem] text-muted-foreground/70">
+          <div className="flex flex-wrap items-center gap-3 text-[0.7rem] text-muted-foreground">
             <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-primary" />On Track</span>
             <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-accent" />At Risk</span>
             <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-destructive" />Off Track</span>
