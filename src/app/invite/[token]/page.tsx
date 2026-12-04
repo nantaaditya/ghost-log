@@ -39,7 +39,7 @@ export default function InvitePage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-5">
+    <div className="min-h-dvh flex items-center justify-center p-5">
       <div className="w-full max-w-sm space-y-8 animate-enter-up">
         <div className="flex flex-col items-center gap-3">
           <div className="h-12 w-12 rounded-2xl bg-foreground/5 ring-1 ring-border/40 flex items-center justify-center">

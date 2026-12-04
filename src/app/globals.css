@@ -8,7 +8,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -30,6 +30,13 @@
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-ink: var(--accent-ink);
+  --color-spot-from: var(--spot-from);
+  --color-spot-to: var(--spot-to);
+  --color-spot-foreground: var(--spot-foreground);
+  --color-hero-from: var(--hero-from);
+  --color-hero-to: var(--hero-to);
+  --color-hero-foreground: var(--hero-foreground);
+  --shadow-soft: var(--soft-shadow);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
@@ -52,39 +59,39 @@
 }
 
 /* ============================================================
-   Royal Blue Design System — Light-first, Blue + Amber
+   Soft and layered — blue for action, amber only for what needs attention
    ============================================================ */
 
 :root {
-  --background: oklch(0.985 0.005 255);
-  --foreground: oklch(0.18 0.04 265);
+  --background: oklch(0.947 0.011 257);
+  --foreground: oklch(0.216 0.038 257);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.04 265);
+  --card-foreground: oklch(0.216 0.038 257);
   --popover: oklch(1 0 0 / 95%);
-  --popover-foreground: oklch(0.18 0.04 265);
+  --popover-foreground: oklch(0.216 0.038 257);
 
-  --primary: oklch(0.45 0.22 265);
+  --primary: oklch(0.518 0.197 259);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.93 0.04 260);
-  --secondary-foreground: oklch(0.35 0.18 265);
-  --muted: oklch(0.95 0.01 260);
-  --muted-foreground: oklch(0.48 0.03 260);
-  --accent: oklch(0.68 0.17 65);
-  --accent-foreground: oklch(0.2 0.05 65);
+  --secondary: oklch(0.939 0.026 257);
+  --secondary-foreground: oklch(0.432 0.16 259);
+  --muted: oklch(0.93 0.014 257);
+  --muted-foreground: oklch(0.466 0.044 262);
+  --accent: oklch(0.835 0.15 77);
+  --accent-foreground: oklch(0.196 0.04 90);
   /* Amber for text: --accent is a fill and is too light to read as small text. */
-  --accent-ink: oklch(0.5 0.12 65);
-  --destructive: oklch(0.55 0.24 25);
+  --accent-ink: oklch(0.477 0.1 75);
+  --destructive: oklch(0.494 0.177 22);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.88 0.025 260);
-  --input: oklch(0.88 0.025 260);
-  --ring: oklch(0.45 0.22 265);
+  --border: oklch(0.9 0.016 257);
+  --input: oklch(0.88 0.02 257);
+  --ring: oklch(0.518 0.197 259);
 
   --chart-1: oklch(0.45 0.22 265);
   --chart-2: oklch(0.62 0.18 200);
   --chart-3: oklch(0.68 0.17 65);
   --chart-4: oklch(0.55 0.17 350);
   --chart-5: oklch(0.6 0.18 160);
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 
   --sidebar: oklch(0.98 0.005 260);
   --sidebar-foreground: oklch(0.18 0.04 265);
@@ -94,30 +101,37 @@
   --sidebar-accent-foreground: oklch(0.35 0.18 265);
   --sidebar-border: oklch(0.88 0.025 260);
   --sidebar-ring: oklch(0.45 0.22 265);
+  --hero-from: oklch(0.518 0.197 259);
+  --hero-to: oklch(0.524 0.103 230);
+  --soft-shadow: 0 1px 2px oklch(0.216 0.038 257 / 5%), 0 12px 32px oklch(0.216 0.038 257 / 8%);
+  --spot-from: oklch(0.881 0.142 88);
+  --spot-to: oklch(0.807 0.147 67);
+  --spot-foreground: oklch(0.196 0.04 90);
+  --hero-foreground: oklch(0.99 0 0);
 }
 
 .dark {
-  --background: oklch(0.13 0.012 255);
-  --foreground: oklch(0.93 0.005 255);
-  --card: oklch(0.17 0.018 255 / 80%);
-  --card-foreground: oklch(0.93 0.005 255);
-  --popover: oklch(0.19 0.02 255 / 90%);
-  --popover-foreground: oklch(0.95 0.003 255);
+  --background: oklch(0.183 0.031 263);
+  --foreground: oklch(0.947 0.014 258);
+  --card: oklch(0.231 0.036 263);
+  --card-foreground: oklch(0.947 0.014 258);
+  --popover: oklch(0.25 0.038 263 / 95%);
+  --popover-foreground: oklch(0.947 0.014 258);
 
-  --primary: oklch(0.62 0.18 265);
-  --primary-foreground: oklch(0.13 0.012 255);
-  --secondary: oklch(0.22 0.015 255);
-  --secondary-foreground: oklch(0.82 0.01 255);
-  --muted: oklch(0.2 0.012 255);
-  --muted-foreground: oklch(0.68 0.015 255);
-  --accent: oklch(0.62 0.16 60);
-  --accent-foreground: oklch(0.15 0.03 60);
-  --accent-ink: oklch(0.8 0.13 70);
-  --destructive: oklch(0.7 0.17 22);
-  --destructive-foreground: oklch(0.16 0.03 20);
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 10%);
-  --ring: oklch(0.62 0.18 265);
+  --primary: oklch(0.727 0.143 257);
+  --primary-foreground: oklch(0.173 0.032 261);
+  --secondary: oklch(0.29 0.06 260);
+  --secondary-foreground: oklch(0.9 0.05 255);
+  --muted: oklch(0.269 0.041 262);
+  --muted-foreground: oklch(0.762 0.039 258);
+  --accent: oklch(0.862 0.135 81);
+  --accent-foreground: oklch(0.196 0.04 90);
+  --accent-ink: oklch(0.862 0.135 81);
+  --destructive: oklch(0.763 0.142 18);
+  --destructive-foreground: oklch(0.173 0.032 261);
+  --border: oklch(0.32 0.04 262);
+  --input: oklch(0.36 0.045 262);
+  --ring: oklch(0.727 0.143 257);
 
   --chart-1: oklch(0.62 0.18 265);
   --chart-2: oklch(0.6 0.15 220);
@@ -133,12 +147,22 @@
   --sidebar-accent-foreground: oklch(0.82 0.01 255);
   --sidebar-border: oklch(1 0 0 / 8%);
   --sidebar-ring: oklch(0.62 0.18 265);
+  --hero-from: oklch(0.449 0.165 259);
+  --hero-to: oklch(0.452 0.089 231);
+  --soft-shadow: 0 0 0 1px oklch(1 0 0 / 8%);
+  --spot-from: oklch(0.881 0.142 88);
+  --spot-to: oklch(0.807 0.147 67);
+  --spot-foreground: oklch(0.196 0.04 90);
+  --hero-foreground: oklch(0.99 0 0);
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
   body { @apply bg-background text-foreground antialiased; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
-  html { @apply font-sans; scroll-behavior: smooth; }
+  html { @apply font-sans; scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; text-size-adjust: 100%; }
+  button, a, label, [role="button"] { touch-action: manipulation; }
+  /* A control's label is not text to copy; content stays selectable. */
+  button, [role="button"], label:has(> input[type="radio"]), nav a { user-select: none; -webkit-touch-callout: none; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-ring rounded-sm; }
   ::selection { @apply bg-primary/20 text-foreground; }
 }
@@ -173,7 +197,19 @@
   .dot-slate { @apply bg-muted-foreground; }
 }
 
+/* Unlayered so it beats text-size utilities: iOS zooms into any field under 16px. */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: 16px; }
+}
+
 @layer utilities {
+  /* A layer lifted off the page: shadow instead of an outline. */
+  .surface { background: var(--card); border-radius: var(--radius-3xl); box-shadow: var(--soft-shadow); }
+  @media (prefers-contrast: more) { .surface { border: 1px solid var(--foreground); } }
+  @media (prefers-contrast: more) { .material { background: var(--background) !important; backdrop-filter: none !important; border-color: var(--foreground); } }
+  /* Translucent bar material; solid for people who ask for less transparency. */
+  .material { background: color-mix(in oklab, var(--background) 82%, transparent); backdrop-filter: blur(20px) saturate(180%); }
+  @media (prefers-reduced-transparency: reduce) { .material { background: var(--background); backdrop-filter: none; } }
   .animate-enter { animation: springEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .animate-enter-up { animation: springEnterUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .animate-enter-scale { animation: springEnterScale 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }

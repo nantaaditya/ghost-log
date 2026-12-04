@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import ReportForm from "@/components/report/ReportForm";
 import type { ReportData } from "@/types/report";
 
@@ -16,7 +15,6 @@ export default function NewReportClient({ reporterName }: { reporterName: string
     });
     const json = await res.json();
     if (!json.success) throw new Error(json.error ?? "Failed to submit");
-    toast.success("Report submitted!");
     router.push("/");
   }
 

@@ -29,12 +29,12 @@ export default function TeamActivity({ groups }: TeamActivityProps) {
           <h3 className="px-3 text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground">
             {group.monthLabel}
           </h3>
-          <ul>
+          <ul className="divide-y divide-border overflow-hidden surface">
             {group.items.slice(0, MAX_WEEKS_PER_MONTH).map(({ weekId, count }) => (
               <li key={weekId}>
                 <Link
                   href={`/team/${weekId}`}
-                  className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 text-[0.85rem] transition-colors hover:bg-muted"
+                  className="flex min-h-12 items-center justify-between gap-3 px-4 text-[0.85rem] transition-colors hover:bg-muted active:bg-muted"
                 >
                   <WeekCode weekId={weekId} />
                   <span className="text-xs text-muted-foreground">

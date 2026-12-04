@@ -36,7 +36,7 @@ function SignInContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-5">
+    <div className="min-h-dvh flex items-center justify-center p-5">
       <div className="w-full max-w-sm space-y-8 animate-enter-up">
         {/* Logo */}
         <div className="flex flex-col items-center gap-3">

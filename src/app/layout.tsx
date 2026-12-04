@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { bootstrapAdmin } from "@/lib/auth/bootstrap";
-
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
+import ThemeColorSync from "@/components/theme/ThemeColorSync";
+import MotionProvider from "@/components/motion/MotionProvider";
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-geist-mono",
@@ -24,6 +20,8 @@ export const metadata: Metadata = {
     "Structured weekly reports for engineering teams. Write, submit, review. AI-powered summaries.",
 };
 
+export { viewport } from "@/lib/design/viewport";
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -33,13 +31,16 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plexSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${jetbrainsMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background">
         <ThemeProvider>
-          <SessionProvider>{children}</SessionProvider>
+          <SessionProvider>
+            <MotionProvider>{children}</MotionProvider>
+          </SessionProvider>
           <Toaster />
+          <ThemeColorSync />
         </ThemeProvider>
       </body>
     </html>

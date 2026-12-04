@@ -16,6 +16,7 @@ export default function JiraLinksInput({ value, onChange }: JiraLinksInputProps)
         <div key={index} className="flex gap-2">
           <Input
             type="url"
+            enterKeyHint="done"
             aria-label={`Jira link ${index + 1}`}
             value={link}
             onChange={(event) => onChange(value.map((existing, i) => (i === index ? event.target.value : existing)))}
@@ -25,7 +26,7 @@ export default function JiraLinksInput({ value, onChange }: JiraLinksInputProps)
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            size="icon-lg"
             aria-label={`Remove Jira link ${index + 1}`}
             onClick={() => onChange(value.filter((_, i) => i !== index))}
           >

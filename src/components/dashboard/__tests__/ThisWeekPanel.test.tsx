@@ -60,3 +60,10 @@ describe("ThisWeekPanel", () => {
     expect(screen.getByRole("region", { name: /this week/i })).toBeVisible();
   });
 });
+
+describe("ThisWeekPanel on a phone", () => {
+  it("makes the main action tall", () => {
+    render(<ThisWeekPanel weekId={WEEK} state="not-started" />);
+    expect(screen.getByRole("link", { name: "Write report" }).className).toContain("h-12");
+  });
+});

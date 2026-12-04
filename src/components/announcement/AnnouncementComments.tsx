@@ -116,7 +116,7 @@ export default function AnnouncementComments({ announcementId, currentUserId, is
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto overscroll-contain">
           <DialogHeader>
             <DialogTitle>Comments</DialogTitle>
           </DialogHeader>
@@ -129,7 +129,7 @@ export default function AnnouncementComments({ announcementId, currentUserId, is
             ) : comments.length === 0 ? (
               <p className="text-sm text-muted-foreground">No comments yet.</p>
             ) : (
-              <div className="space-y-3 max-h-64 overflow-y-auto">
+              <div className="space-y-3 max-h-64 overflow-y-auto overscroll-contain">
                 {comments.map((c) => (
                   <div
                     key={c.id}

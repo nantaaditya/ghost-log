@@ -59,3 +59,10 @@ describe("ReportHistory", () => {
     expect(screen.getByText("12")).toBeVisible();
   });
 });
+
+describe("ReportHistory on a phone", () => {
+  it("gives every row action a thumb-sized target", () => {
+    render(<ReportHistory reports={[{ id: "r1", weekId: "W1-10-2026", status: "submitted", submittedAt: null }]} />);
+    for (const link of screen.getAllByRole("link")) expect(link.className).toContain("h-11");
+  });
+});

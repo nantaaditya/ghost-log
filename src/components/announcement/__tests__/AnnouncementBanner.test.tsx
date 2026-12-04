@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom/vitest";
 
@@ -27,6 +27,9 @@ const make = (n: number): Announcement =>
     updatedAt: new Date(),
   }) as Announcement;
 
+/** The announcement on screen: the others sit beside it, marked inert. */
+const current = () => within(screen.getAllByTestId("announcement-slide").find((s) => !s.hasAttribute("inert"))!);
+
 function setup(count: number) {
   const user = userEvent.setup();
   const items = Array.from({ length: count }, (_, i) => make(i + 1));
@@ -49,24 +52,24 @@ describe("AnnouncementBanner", () => {
 
   it("passes the visible announcement's id to its comments", () => {
     setup(2);
-    expect(screen.getByTestId("comments")).toHaveTextContent("a1");
+    expect(current().getByTestId("comments")).toHaveTextContent("a1");
   });
 });
 
 describe("AnnouncementBanner: several announcements", () => {
   it("says where you are, in words", () => {
     setup(3);
-    expect(screen.getByText("1 of 3")).toBeVisible();
+    expect(current().getByText("1 of 3")).toBeVisible();
   });
 
   it("moves forward and back with Next and Previous", async () => {
     const { user } = setup(3);
     await user.click(screen.getByRole("button", { name: /next announcement/i }));
-    expect(screen.getByRole("heading", { name: "Announcement title 2" })).toBeVisible();
-    expect(screen.getByText("2 of 3")).toBeVisible();
-    expect(screen.getByTestId("comments")).toHaveTextContent("a2");
+    expect(current().getByRole("heading", { name: "Announcement title 2" })).toBeVisible();
+    expect(current().getByText("2 of 3")).toBeVisible();
+    expect(current().getByTestId("comments")).toHaveTextContent("a2");
     await user.click(screen.getByRole("button", { name: /previous announcement/i }));
-    expect(screen.getByRole("heading", { name: "Announcement title 1" })).toBeVisible();
+    expect(current().getByRole("heading", { name: "Announcement title 1" })).toBeVisible();
   });
 
   it("disables Previous on the first and Next on the last", async () => {
@@ -79,7 +82,7 @@ describe("AnnouncementBanner: several announcements", () => {
   it("lets you jump straight to one, and marks the current one", async () => {
     const { user } = setup(3);
     await user.click(screen.getByRole("button", { name: "Announcement 3" }));
-    expect(screen.getByRole("heading", { name: "Announcement title 3" })).toBeVisible();
+    expect(current().getByRole("heading", { name: "Announcement title 3" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Announcement 3" })).toHaveAttribute("aria-current", "true");
     expect(screen.getByRole("button", { name: "Announcement 1" })).not.toHaveAttribute("aria-current");
   });

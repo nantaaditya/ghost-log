@@ -62,5 +62,5 @@ export function useReportDraft({ weekId, hasInitial, values, reset }: UseReportD
     }
   }, [key]);
 
-  return { draftRestored, lastSaved, clearDraft };
+  return { draftRestored, setDraftRestored, lastSaved, clearDraft };
 }

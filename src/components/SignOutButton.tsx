@@ -5,8 +5,10 @@ import { signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { LogOut } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function SignOutButton() {
+/** `compact` shows only the icon on a phone; the name stays for screen readers. */
+export default function SignOutButton({ compact = false }: { compact?: boolean }) {
   const [signingOut, setSigningOut] = useState(false);
 
   async function handleSignOut() {
@@ -23,12 +25,12 @@ export default function SignOutButton() {
     <Button
       variant="ghost"
       size="sm"
-      className="text-muted-foreground hover:text-foreground"
+      className={cn("text-muted-foreground hover:text-foreground", compact && "h-11 min-w-11 px-0 sm:px-3.5")}
       loading={signingOut}
       onClick={handleSignOut}
     >
       <LogOut className="h-3.5 w-3.5" />
-      Sign out
+      <span className={cn(compact && "sr-only sm:not-sr-only")}>Sign out</span>
     </Button>
   );
 }

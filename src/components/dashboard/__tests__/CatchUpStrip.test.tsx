@@ -28,3 +28,11 @@ describe("CatchUpStrip", () => {
     expect(screen.getByRole("link", { name: "Backfill W40-10-2026" })).toHaveAttribute("href", "/report/W40-10-2026");
   });
 });
+
+describe("CatchUpStrip on a phone", () => {
+  it("scrolls sideways with snapping instead of stacking, with thumb-sized chips", () => {
+    render(<CatchUpStrip weekIds={["W1-10-2026", "W2-10-2026"]} />);
+    expect(screen.getByRole("list").className).toContain("snap-x");
+    for (const link of screen.getAllByRole("link")) expect(link.className).toContain("h-11");
+  });
+});

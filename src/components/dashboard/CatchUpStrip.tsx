@@ -13,15 +13,15 @@ export default function CatchUpStrip({ weekIds }: CatchUpStripProps) {
   return (
     <section
       aria-label="Catch up"
-      className="rounded-2xl border border-accent/50 bg-accent/10 px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-4"
+      className="surface overflow-hidden px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-4"
     >
       <p className="text-[0.85rem] font-medium">
         {count} {count === 1 ? "week" : "weeks"} without a report
       </p>
-      <ul className="mt-2 flex flex-wrap gap-2 sm:mt-0">
+      <ul className="-mx-4 mt-2 flex snap-x scroll-px-4 gap-2 overflow-x-auto overscroll-x-contain px-4 py-1 sm:mx-0 sm:mt-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {weekIds.map((weekId) => (
-          <li key={weekId}>
-            <LinkButton href={`/report/${weekId}`} variant="outline" size="sm" aria-label={`Backfill ${weekId}`}>
+          <li key={weekId} className="shrink-0 snap-start">
+            <LinkButton href={`/report/${weekId}`} variant="outline" size="lg" className="px-4" aria-label={`Backfill ${weekId}`}>
               <WeekCode weekId={weekId} />
               <span>Backfill</span>
             </LinkButton>

@@ -58,6 +58,10 @@ const TEXT_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["accent-ink", "card"],
   ["accent-foreground", "accent"],
   ["destructive-foreground", "destructive"],
+  ["spot-foreground", "spot-from"],
+  ["spot-foreground", "spot-to"],
+  ["hero-foreground", "hero-from"],
+  ["hero-foreground", "hero-to"],
 ];
 
 describe.each(["light", "dark"] as const)("design tokens (%s)", (theme) => {

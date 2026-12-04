@@ -4,7 +4,7 @@ import { SECTION_META, GUIDE_PRINCIPLES } from "@/lib/report/section-meta";
 /** The writing guide, closed until someone wants it, so it never competes with the main action. */
 export default function CommunicationGuide() {
   return (
-    <details className="group rounded-2xl border border-border bg-card">
+    <details className="group surface">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-[0.85rem] font-medium [&::-webkit-details-marker]:hidden">
         <BookOpen aria-hidden="true" className="size-4 text-muted-foreground" />
         Writing guide

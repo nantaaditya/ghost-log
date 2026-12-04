@@ -1,7 +1,7 @@
 "use client";
 
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
-import { useId, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
@@ -37,6 +37,18 @@ const HEALTH_OPTIONS = HEALTH_STATES.map((state) => ({
 // Inputs are 16px on a phone so iOS does not zoom the page when one is focused.
 const CONTROL_SIZE = "text-base sm:text-sm";
 
+/** From here up there is room for the sections, the editor and the preview side by side. */
+const WIDE_QUERY = "(min-width: 1280px)";
+
+function watchWidth(onChange: () => void) {
+  if (typeof matchMedia !== "function") return () => {};
+  const query = matchMedia(WIDE_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+const isWideNow = () => typeof matchMedia === "function" && matchMedia(WIDE_QUERY).matches;
+
 type Props = {
   reporterName: string;
   weekId?: string;
@@ -49,6 +61,8 @@ export default function ReportForm({ reporterName, weekId, initial, backHref, on
   const currentWeekId = weekId ?? getCurrentWeekId();
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [tab, setTab] = useState("edit");
+  const wide = useSyncExternalStore(watchWidth, isWideNow, () => false);
   const healthHeadingId = useId();
   const lookAheadHeadingId = useId();
   const ghibahHeadingId = useId();
@@ -67,16 +81,46 @@ export default function ReportForm({ reporterName, weekId, initial, backHref, on
   };
 
   const form = useForm<ReportData>({ defaultValues });
-  const { control, register, handleSubmit, reset } = form;
+  const { control, register, handleSubmit, reset, getValues } = form;
   // defaultValues above fills every key, so the watched values are a whole ReportData.
   const values = useWatch({ control }) as ReportData;
 
-  const { draftRestored, lastSaved, clearDraft } = useReportDraft({
+  const { draftRestored, setDraftRestored, lastSaved, clearDraft } = useReportDraft({
     weekId: currentWeekId,
     hasInitial: Boolean(initial),
     values,
     reset,
   });
+
+  function startFresh() {
+    const discarded = getValues();
+    reset(defaultValues);
+    setDraftRestored(false);
+    toast("Draft discarded", {
+      action: {
+        label: "Undo",
+        onClick: () => {
+          reset(discarded);
+          setDraftRestored(true);
+        },
+      },
+    });
+  }
+
+  const announceDraft = useEffectEvent(() => {
+    toast("Draft restored", {
+      id: `draft-${currentWeekId}`,
+      description: "Picked up where you left off in this browser.",
+      action: { label: "Start fresh", onClick: startFresh },
+    });
+  });
+
+  const announced = useRef(false);
+  useEffect(() => {
+    if (!draftRestored || announced.current) return;
+    announced.current = true;
+    announceDraft();
+  }, [draftRestored]);
 
   async function submit(data: ReportData) {
     setSubmitting(true);
@@ -84,7 +128,7 @@ export default function ReportForm({ reporterName, weekId, initial, backHref, on
     try {
       await onSubmit(data);
       clearDraft();
-      toast.success("Report submitted");
+      toast.success(initial ? "Report updated" : "Report submitted", { description: currentWeekId });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to submit report — please try again";
       setSubmitError(msg);
@@ -93,7 +137,8 @@ export default function ReportForm({ reporterName, weekId, initial, backHref, on
     }
   }
 
-  const preview = serializeReport({ ...values, reporterName });
+  // Without the leading metadata block: it belongs to the stored file, not to what a person reads.
+  const preview = serializeReport({ ...values, reporterName }).replace(/^---\n[\s\S]*?\n---\n/, "");
 
   const navItems: SectionNavItem[] = [
     { id: "health", label: "Health", count: null },
@@ -106,24 +151,36 @@ export default function ReportForm({ reporterName, weekId, initial, backHref, on
     { id: "ghibah", label: "Ghibah", count: null },
   ];
 
+  const previewCard = (
+    <Card>
+      <CardContent className="prose prose-sm max-w-none p-4 dark:prose-invert sm:p-6">
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{preview}</ReactMarkdown>
+      </CardContent>
+    </Card>
+  );
+
   return (
-    <PageShell maxWidth="4xl" className="space-y-4">
+    <PageShell maxWidth={wide ? "6xl" : "4xl"} className="space-y-4">
       <PageHeader
         title="Weekly Report"
         subtitle={currentWeekId}
         leading={
           backHref ? (
-            <LinkButton href={backHref} variant="ghost" size="sm">← Back</LinkButton>
+            <LinkButton href={backHref} variant="ghost" size="lg" className="-ml-3 px-3">← Back</LinkButton>
           ) : undefined
         }
         actions={draftRestored ? <Badge variant="outline">Draft restored</Badge> : undefined}
       />
 
-      <Tabs defaultValue="edit">
-        <TabsList className="w-full grid grid-cols-2">
-          <TabsTrigger value="edit">Edit</TabsTrigger>
-          <TabsTrigger value="preview">Preview</TabsTrigger>
-        </TabsList>
+      <Tabs value={wide ? "edit" : tab} onValueChange={(next) => setTab(String(next))}>
+        {/* Conditions stay in their own slots, so crossing the breakpoint never remounts the editor. */}
+        <div className={wide ? "grid grid-cols-[minmax(0,1fr)_minmax(0,24rem)] items-start gap-8" : "contents"}>
+        {!wide && (
+          <TabsList className="grid w-full grid-cols-2 group-data-horizontal/tabs:h-12">
+            <TabsTrigger value="edit">Edit</TabsTrigger>
+            <TabsTrigger value="preview">Preview</TabsTrigger>
+          </TabsList>
+        )}
 
         <TabsContent value="edit">
           <FormProvider {...form}>
@@ -132,7 +189,7 @@ export default function ReportForm({ reporterName, weekId, initial, backHref, on
                 <SectionNav items={navItems} />
 
                 <div className="min-w-0 space-y-12 py-6">
-                  <section id="section-health" aria-labelledby={healthHeadingId} className="scroll-mt-24 space-y-3">
+                  <section id="section-health" aria-labelledby={healthHeadingId} className="scroll-mt-36 space-y-3">
                     <SectionHeader
                       id={healthHeadingId}
                       title="Overall health"
@@ -156,7 +213,7 @@ export default function ReportForm({ reporterName, weekId, initial, backHref, on
                     <ReportSection key={key} sectionKey={key} />
                   ))}
 
-                  <section id="section-lookAhead" aria-labelledby={lookAheadHeadingId} className="scroll-mt-24 space-y-4">
+                  <section id="section-lookAhead" aria-labelledby={lookAheadHeadingId} className="scroll-mt-36 space-y-4">
                     <SectionHeader
                       id={lookAheadHeadingId}
                       number={SECTION_META.lookAhead.number}
@@ -189,7 +246,7 @@ export default function ReportForm({ reporterName, weekId, initial, backHref, on
                     </div>
                   </section>
 
-                  <section id="section-ghibah" aria-labelledby={ghibahHeadingId} className="scroll-mt-24 space-y-4">
+                  <section id="section-ghibah" aria-labelledby={ghibahHeadingId} className="scroll-mt-36 space-y-4">
                     <SectionHeader
                       id={ghibahHeadingId}
                       number={SECTION_META.ghibah.number}
@@ -215,13 +272,14 @@ export default function ReportForm({ reporterName, weekId, initial, backHref, on
           </FormProvider>
         </TabsContent>
 
-        <TabsContent value="preview">
-          <Card>
-            <CardContent className="p-4 sm:p-6 prose prose-sm max-w-none">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{preview}</ReactMarkdown>
-            </CardContent>
-          </Card>
-        </TabsContent>
+        {!wide && <TabsContent value="preview">{previewCard}</TabsContent>}
+        {wide && (
+          <aside aria-label="Live preview" className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain">
+            <p className="mb-2 text-[0.8rem] text-muted-foreground">What your manager will see</p>
+            {previewCard}
+          </aside>
+        )}
+        </div>
       </Tabs>
     </PageShell>
   );

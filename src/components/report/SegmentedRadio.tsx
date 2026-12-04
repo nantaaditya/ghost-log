@@ -39,7 +39,7 @@ export default function SegmentedRadio<T extends string>({
           key={option.value}
           className={cn(
             "flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-[0.8rem] font-medium text-muted-foreground transition-[background-color,box-shadow] duration-150 sm:min-h-9",
-            "hover:bg-background/60 hover:text-foreground",
+            "hover:bg-background/60 hover:text-foreground active:bg-background/80",
             "has-[:checked]:bg-background has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:checked]:ring-1 has-[:checked]:ring-border",
             "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
           )}

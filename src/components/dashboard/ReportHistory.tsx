@@ -35,9 +35,9 @@ export default function ReportHistory({ reports, limit = DEFAULT_LIMIT }: Report
         <span className="font-mono text-xs tabular-nums text-muted-foreground">{reports.length}</span>
       </div>
 
-      <ul className="mt-3 divide-y divide-border rounded-2xl border border-border bg-card">
+      <ul className="mt-3 divide-y divide-border surface">
         {reports.slice(0, limit).map((report) => (
-          <li key={report.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3">
+          <li key={report.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5">
             <div className="min-w-0">
               <WeekCode weekId={report.weekId} className="text-[0.85rem] font-medium" />
               <p className="text-xs text-muted-foreground">{statusText(report)}</p>
@@ -48,7 +48,8 @@ export default function ReportHistory({ reports, limit = DEFAULT_LIMIT }: Report
                   <LinkButton
                     href={`/report/${report.weekId}/view`}
                     variant="ghost"
-                    size="sm"
+                    size="lg"
+                    className="px-3.5"
                     aria-label={`View report ${report.weekId}`}
                   >
                     View
@@ -56,7 +57,8 @@ export default function ReportHistory({ reports, limit = DEFAULT_LIMIT }: Report
                   <LinkButton
                     href={`/report/${report.weekId}`}
                     variant="ghost"
-                    size="sm"
+                    size="lg"
+                    className="px-3.5"
                     aria-label={`Edit report ${report.weekId}`}
                   >
                     Edit
@@ -66,7 +68,8 @@ export default function ReportHistory({ reports, limit = DEFAULT_LIMIT }: Report
                 <LinkButton
                   href={`/report/${report.weekId}`}
                   variant="outline"
-                  size="sm"
+                  size="lg"
+                    className="px-3.5"
                   aria-label={`Continue report ${report.weekId}`}
                 >
                   Continue
